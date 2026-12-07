@@ -962,3 +962,45 @@ table.heat td:hover, table.heat th:hover {
 </script>
 
 <style id="single-chart-tooltip-fix">.visual-focus-tooltip{display:none!important}</style>
+
+<style id="single-bilingual-tooltip-style">
+.visual-focus-tooltip{display:block!important}
+</style>
+<script id="single-bilingual-tooltip">
+(function(){
+  'use strict';
+  var tip;
+  function ensureTip(){
+    if(tip) return tip;
+    tip=document.querySelector('.visual-focus-tooltip');
+    if(!tip){tip=document.createElement('div');tip.className='visual-focus-tooltip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);}
+    return tip;
+  }
+  function initialise(){
+    document.querySelectorAll('.chart svg g > title').forEach(function(title){
+      var group=title.parentElement;
+      group.dataset.chartTooltip=title.textContent.trim();
+      group.setAttribute('aria-label',title.textContent.trim());
+      title.remove();
+    });
+  }
+  document.addEventListener('pointerover',function(event){
+    var group=event.target.closest&&event.target.closest('.chart svg g[data-chart-tooltip]');
+    if(!group) return;
+    var popup=ensureTip();
+    popup.textContent=group.dataset.chartTooltip;
+    popup.classList.add('show');
+    popup.style.left=Math.min(event.clientX,window.innerWidth-320)+'px';
+    popup.style.top=Math.min(event.clientY,window.innerHeight-90)+'px';
+  },true);
+  document.addEventListener('pointermove',function(event){
+    if(!tip||!tip.classList.contains('show')) return;
+    tip.style.left=Math.min(event.clientX,window.innerWidth-320)+'px';
+    tip.style.top=Math.min(event.clientY,window.innerHeight-90)+'px';
+  },true);
+  document.addEventListener('pointerout',function(event){
+    if(event.target.closest&&event.target.closest('.chart svg g[data-chart-tooltip]')&&tip) tip.classList.remove('show');
+  },true);
+  setTimeout(initialise,2200);
+})();
+</script>
