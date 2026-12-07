@@ -882,3 +882,81 @@ table.heat td:hover, table.heat th:hover {
   });
 })();
 </script>
+
+
+<script id="income-chart-bilingual-patch">
+(function(){
+  'use strict';
+  var fullLabels = [
+    ['Pendapatan < Rp500.000/bulan, tidak cukup untuk pangan bergizi','Income < IDR 500,000/month, insufficient for nutritious food'],
+    ['Rp500.000–1.000.000/bulan, sering tidak cukup di musim paceklik','IDR 500,000–1,000,000/month, often insufficient during the lean season'],
+    ['Rp1.000.000–2.000.000/bulan, cukup untuk kebutuhan dasar saja','IDR 1,000,000–2,000,000/month, sufficient only for basic needs'],
+    ['Rp2.000.000–3.500.000/bulan, mampu beli pangan beragam','IDR 2,000,000–3,500,000/month, able to purchase diverse foods'],
+    ['> Rp3.500.000/bulan + ada tabungan/pendapatan dari sumber lain','> IDR 3,500,000/month + savings/income from other sources']
+  ];
+  var lineLabels = {
+    'Pendapatan < Rp500.000/bulan, tidak cukup':'Income < IDR 500,000/month, insufficient',
+    'untuk pangan bergizi':'for nutritious food',
+    'Rp500.000–1.000.000/bulan, sering tidak cukup':'IDR 500,000–1,000,000/month, often insufficient',
+    'di musim paceklik':'during the lean season',
+    'Rp1.000.000–2.000.000/bulan, cukup untuk':'IDR 1,000,000–2,000,000/month, sufficient only',
+    'kebutuhan dasar saja':'for basic needs',
+    'Rp2.000.000–3.500.000/bulan, mampu beli pangan':'IDR 2,000,000–3,500,000/month, able to purchase',
+    'beragam':'diverse foods',
+    '> Rp3.500.000/bulan + ada tabungan/pendapatan':'> IDR 3,500,000/month + savings/income',
+    'dari sumber lain':'from other sources'
+  };
+
+  function englishSelected(){
+    var en = document.getElementById('lang-en');
+    return !!(en && en.classList.contains('active'));
+  }
+
+  function translateIncomeChart(){
+    if (!englishSelected()) return;
+    document.querySelectorAll('.chart title').forEach(function(node){
+      var value = node.textContent;
+      fullLabels.forEach(function(pair){
+        if (value.indexOf(pair[0]) === 0) value = pair[1] + value.slice(pair[0].length);
+      });
+      node.textContent = value;
+    });
+    document.querySelectorAll('.chart text, .chart tspan').forEach(function(node){
+      var value = node.textContent.trim();
+      if (lineLabels[value]) node.textContent = lineLabels[value];
+      fullLabels.forEach(function(pair){
+        if (value === pair[0]) node.textContent = pair[1];
+      });
+    });
+  }
+
+  function detailedTooltip(event){
+    var target = event.target;
+    if (!target.closest || !target.closest('.chart svg')) return;
+    var group = target.closest('g');
+    var title = null;
+    while (group && group.closest('.chart')) {
+      title = group.querySelector(':scope > title');
+      if (title) break;
+      group = group.parentElement && group.parentElement.closest('g');
+    }
+    if (!title) return;
+    var tip = document.querySelector('.visual-focus-tooltip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.className = 'visual-focus-tooltip';
+      tip.setAttribute('role','tooltip');
+      document.body.appendChild(tip);
+    }
+    tip.textContent = title.textContent;
+    tip.classList.add('show');
+    tip.style.left = Math.min(event.clientX, window.innerWidth - 320) + 'px';
+    tip.style.top = Math.min(event.clientY, window.innerHeight - 90) + 'px';
+  }
+
+  document.addEventListener('pointerover', detailedTooltip, true);
+  translateIncomeChart();
+  setTimeout(translateIncomeChart, 400);
+  setTimeout(translateIncomeChart, 1800);
+})();
+</script>
