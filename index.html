@@ -720,4 +720,25 @@ Pertanyaan B4 tentang kelas sosial adat hanya ditanyakan di Sumba (n=82). Secara
 })();
 </script>
 <footer>Laporan Visual Survei Petani Perempuan NTT · ISPF 2026 · Dokumentasi lapangan: tim survei ISPF · Tim Indonesia: kolaborator, research fellow, staf pusat studi, dan mahasiswa pendukung (foto udara: DJI, Flores Timur, Agustus 2026)</footer>
+
+<!-- Language switcher: Indonesian default, English option -->
+<script>
+(function(){
+  var style=document.createElement('style');
+  style.textContent='.language-switcher{position:fixed;top:14px;right:16px;z-index:1000;display:flex;gap:3px;padding:4px;background:rgba(255,255,255,.96);border:1px solid rgba(0,0,0,.14);border-radius:999px;box-shadow:0 3px 14px rgba(0,0,0,.18);backdrop-filter:blur(8px)}.language-switcher button{min-width:42px;border:0;border-radius:999px;padding:7px 10px;background:transparent;color:#333;cursor:pointer;font-size:12.5px;font-weight:700}.language-switcher button:hover{background:#e9eef7;color:#264478}.language-switcher button.active{background:#4472C4;color:#fff}.goog-te-banner-frame.skiptranslate{display:none!important}body{top:0!important}@media(max-width:520px){.language-switcher{top:9px;right:9px}.language-switcher button{min-width:38px;padding:6px 8px}}';
+  document.head.appendChild(style);
+  var switcher=document.createElement('div');
+  switcher.className='language-switcher';switcher.setAttribute('role','group');switcher.setAttribute('aria-label','Pilihan bahasa');
+  switcher.innerHTML="<button type='button' id='lang-id' lang='id'>ID</button><button type='button' id='lang-en' lang='en'>EN</button>";
+  document.body.prepend(switcher);
+  var idButton=document.getElementById('lang-id'),enButton=document.getElementById('lang-en');
+  function current(){var m=document.cookie.match(/(?:^|;\s*)googtrans=\/id\/([^;]+)/);return m?m[1]:'id';}
+  function active(lang){var en=lang==='en';idButton.classList.toggle('active',!en);enButton.classList.toggle('active',en);idButton.setAttribute('aria-pressed',String(!en));enButton.setAttribute('aria-pressed',String(en));document.documentElement.lang=en?'en':'id';}
+  function choose(lang){var value=lang==='en'?'/id/en':'';var age=lang==='en'?'; max-age=31536000':'; max-age=0';document.cookie='googtrans='+value+'; path=/'+age+'; SameSite=Lax';document.cookie='googtrans='+value+'; path=/ISPF/'+age+'; SameSite=Lax';location.reload();}
+  idButton.onclick=function(){choose('id')};enButton.onclick=function(){choose('en')};active(current());
+  var holder=document.createElement('div');holder.id='google_translate_element';holder.hidden=true;document.body.appendChild(holder);
+  window.googleTranslateElementInit=function(){new google.translate.TranslateElement({pageLanguage:'id',includedLanguages:'id,en',autoDisplay:false},'google_translate_element')};
+  var loader=document.createElement('script');loader.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';loader.async=true;document.body.appendChild(loader);
+})();
+</script>
 </body></html>
