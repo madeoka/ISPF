@@ -742,3 +742,143 @@ Pertanyaan B4 tentang kelas sosial adat hanya ditanyakan di Sumba (n=82). Secara
 })();
 </script>
 </body></html>
+
+
+<style id="visual-language-focus-styles">
+/* Interactive focus for charts and tables */
+.chart, table.heat {
+  position: relative;
+  transition: background-color .2s ease, box-shadow .2s ease, outline-color .2s ease, transform .2s ease;
+  outline: 2px solid transparent;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.chart:hover, .chart:focus, .chart:focus-within,
+table.heat:hover, table.heat:focus, table.heat:focus-within {
+  background: rgba(68,114,196,.055);
+  outline-color: rgba(68,114,196,.55);
+  box-shadow: 0 10px 28px rgba(25,48,88,.14);
+}
+.chart svg path, .chart svg rect, .chart svg circle,
+.chart svg polygon, .chart svg line, .chart svg text {
+  transition: opacity .16s ease, filter .16s ease, stroke-width .16s ease;
+}
+.chart svg path:hover, .chart svg rect:hover, .chart svg circle:hover,
+.chart svg polygon:hover, .chart svg text:hover,
+.chart svg .is-data-focus {
+  cursor: pointer;
+  filter: brightness(1.08) saturate(1.28) drop-shadow(0 2px 3px rgba(0,0,0,.22));
+  opacity: 1 !important;
+}
+table.heat tbody tr { transition: filter .16s ease, box-shadow .16s ease; }
+table.heat tbody tr:hover, table.heat tbody tr:focus-within {
+  filter: brightness(1.045) saturate(1.12);
+  box-shadow: inset 4px 0 0 var(--blue), 0 3px 12px rgba(68,114,196,.14);
+}
+table.heat td, table.heat th { transition: filter .16s ease, box-shadow .16s ease, transform .16s ease; }
+table.heat td:hover, table.heat th:hover {
+  filter: brightness(1.08) saturate(1.18);
+  box-shadow: inset 0 0 0 2px rgba(68,114,196,.65);
+  position: relative;
+  z-index: 2;
+}
+.visual-focus-tooltip {
+  position: fixed;
+  z-index: 10050;
+  max-width: 290px;
+  padding: 8px 11px;
+  border-radius: 7px;
+  background: #17345f;
+  color: #fff;
+  box-shadow: 0 7px 22px rgba(0,0,0,.24);
+  font: 600 13px/1.35 "Source Sans 3", Arial, sans-serif;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(12px, 12px);
+  transition: opacity .12s ease;
+}
+.visual-focus-tooltip.show { opacity: 1; }
+@media (hover:none) {
+  .chart:active, table.heat:active { background: rgba(68,114,196,.07); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .chart, table.heat, .chart svg *, table.heat * { transition: none !important; }
+}
+</style>
+<script>
+(function enhanceBilingualVisuals(){
+  'use strict';
+  var tooltip;
+
+  function prepareVisuals(){
+    document.querySelectorAll('.chart, table.heat').forEach(function(el, index){
+      el.setAttribute('translate', 'yes');
+      el.classList.remove('notranslate');
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+      if (!el.hasAttribute('role')) el.setAttribute('role', el.matches('table') ? 'table' : 'img');
+      if (!el.hasAttribute('aria-label')) {
+        var card = el.closest('.card, article, section, figure') || el.parentElement;
+        var heading = card && card.querySelector('h2,h3,h4,.title,.chart-title,figcaption');
+        el.setAttribute('aria-label', heading ? heading.textContent.trim() : (el.matches('table') ? 'Tabel data / Data table' : 'Grafik data / Data chart'));
+      }
+      el.querySelectorAll('text,title,tspan,th,td,caption').forEach(function(node){
+        node.setAttribute('translate','yes');
+        node.classList.remove('notranslate');
+      });
+    });
+  }
+
+  function ensureTooltip(){
+    if (tooltip) return tooltip;
+    tooltip = document.createElement('div');
+    tooltip.className = 'visual-focus-tooltip';
+    tooltip.setAttribute('role','tooltip');
+    document.body.appendChild(tooltip);
+    return tooltip;
+  }
+
+  function labelFor(target){
+    if (!target) return '';
+    var title = target.querySelector && target.querySelector('title');
+    if (!title && target.parentElement) title = target.parentElement.querySelector('title');
+    var aria = target.getAttribute && (target.getAttribute('aria-label') || target.getAttribute('data-label'));
+    return (aria || (title && title.textContent) || '').trim();
+  }
+
+  document.addEventListener('pointerover', function(event){
+    var mark = event.target.closest && event.target.closest('.chart svg path, .chart svg rect, .chart svg circle, .chart svg polygon, .chart svg text');
+    if (!mark) return;
+    var label = labelFor(mark);
+    mark.classList.add('is-data-focus');
+    if (label) {
+      var tip = ensureTooltip();
+      tip.textContent = label;
+      tip.classList.add('show');
+      tip.style.left = Math.min(event.clientX, window.innerWidth - 320) + 'px';
+      tip.style.top = Math.min(event.clientY, window.innerHeight - 90) + 'px';
+    }
+  });
+
+  document.addEventListener('pointermove', function(event){
+    if (!tooltip || !tooltip.classList.contains('show')) return;
+    tooltip.style.left = Math.min(event.clientX, window.innerWidth - 320) + 'px';
+    tooltip.style.top = Math.min(event.clientY, window.innerHeight - 90) + 'px';
+  });
+
+  document.addEventListener('pointerout', function(event){
+    var mark = event.target.closest && event.target.closest('.chart svg path, .chart svg rect, .chart svg circle, .chart svg polygon, .chart svg text');
+    if (mark) mark.classList.remove('is-data-focus');
+    if (tooltip) tooltip.classList.remove('show');
+  });
+
+  prepareVisuals();
+  new MutationObserver(function(){ prepareVisuals(); }).observe(document.body, {childList:true, subtree:true});
+  ['lang-id','lang-en'].forEach(function(id){
+    var button = document.getElementById(id);
+    if (button) button.addEventListener('click', function(){
+      setTimeout(prepareVisuals, 250);
+      setTimeout(prepareVisuals, 1800);
+    });
+  });
+})();
+</script>
